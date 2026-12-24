@@ -1,98 +1,206 @@
 {% extends "main.html" %}
 {% block tabs %}
 {{ super() }}
-<section class="mdx-container home-header">
-  <div class="md-grid md-typeset">
-    <div class="md-typeset container-fluid">
-      <div >
-        <h1>Feature Flipping for Java</h1>
-        <p style="padding-bottom: 3rem">Make feature management effortless by turning functionality
-          on or off at any time. Reduce risk, support gradual rollouts, and empower both business
-          and engineering teams to respond quickly to user feedback and changing needs.</p>
-        <a href="{{ page.next_page.url | url }}" class="md-button md-button--primary">
+<div class="ffx-home">
+
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section class="ffx-hero">
+    <div class="ffx-hero__inner">
+      <span class="ffx-badge"><span class="ffx-badge__dot"></span>Open source · Apache 2.0 · Java</span>
+
+      <h1 class="ffx-title">Feature Flipping<br/><span class="ffx-title__accent">for Java</span></h1>
+
+      <p class="ffx-bio">Turn functionality on or off at runtime, without a redeploy. Reduce risk, roll out
+        gradually, and let business and engineering teams react to feedback and changing needs.</p>
+
+      <div class="ffx-ctas">
+        <a href="{{ page.next_page.url | url }}" class="ffx-btn ffx-btn--primary">
           Get started
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="https://github.com/ff4j/ff4j" class="ffx-btn ffx-btn--secondary">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+
+      <!-- nodes → central code card -->
+      <div class="ffx-diagram">
+        <div class="ffx-node ffx-node--left ffx-pos-tl">
+          <div class="ffx-node__text">
+            <span class="ffx-node__title">Toggle</span>
+            <span class="ffx-node__tags">Runtime · No redeploy</span>
+          </div>
+          <div class="ffx-node__box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2.5"/></svg>
+          </div>
+          <span class="ffx-node__wire"></span>
+        </div>
+        <div class="ffx-node ffx-node--left ffx-pos-bl">
+          <div class="ffx-node__text">
+            <span class="ffx-node__title">Strategies</span>
+            <span class="ffx-node__tags">Whitelist · Time · Expression</span>
+          </div>
+          <div class="ffx-node__box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-1M12 12.5v3"/></svg>
+          </div>
+          <span class="ffx-node__wire"></span>
+        </div>
+
+        <div class="ffx-card">
+          <div class="ffx-card__bar">
+            <span class="ffx-dots"><i></i><i></i><i></i></span>
+            <span class="ffx-card__file">CheckoutService.java</span>
+          </div>
+<pre class="ffx-card__code"><span class="tok-type">FF4j</span> ff4j = <span class="tok-kw">new</span> <span class="tok-fn">FF4j</span>(<span class="tok-str">"ff4j.xml"</span>);
+
+<span class="tok-kw">if</span> (ff4j.<span class="tok-fn">check</span>(<span class="tok-str">"new-checkout"</span>)) {
+    <span class="tok-com">// ship it, safely</span>
+    <span class="tok-fn">checkoutV2</span>();
+} <span class="tok-kw">else</span> {
+    <span class="tok-fn">checkoutV1</span>();<span class="ffx-caret"></span>
+}</pre>
+        </div>
+
+        <div class="ffx-node ffx-node--right ffx-pos-tr">
+          <span class="ffx-node__wire"></span>
+          <div class="ffx-node__box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          </div>
+          <div class="ffx-node__text">
+            <span class="ffx-node__title">Stores</span>
+            <span class="ffx-node__tags">JDBC · Redis · MongoDB</span>
+          </div>
+        </div>
+        <div class="ffx-node ffx-node--right ffx-pos-br">
+          <span class="ffx-node__wire"></span>
+          <div class="ffx-node__box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2M13 15h4"/></svg>
+          </div>
+          <div class="ffx-node__text">
+            <span class="ffx-node__title">Operate</span>
+            <span class="ffx-node__tags">Web console · REST · CLI</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Capabilities ─────────────────────────────────────── -->
+  <section class="ffx-section">
+    <div class="ffx-section__inner">
+      <p class="ffx-label"><span>01</span>// capabilities</p>
+      <h2 class="ffx-h2">Everything you need to ship behind a flag.</h2>
+
+      <div class="ffx-grid">
+        <a class="ffx-tile" href="{{ 'pages/about/core-concepts/feature/' | url }}">
+          <div class="ffx-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2.5"/></svg></div>
+          <h3>Feature toggle</h3>
+          <p>Enable and disable features at runtime with <b>no deployments</b>. Protect multiple code paths with dynamic predicates <code>if / then / else</code>.</p>
+          <span class="ffx-tile__tags">FF4j.check() · @Flip · AOP</span>
+        </a>
+        <a class="ffx-tile" href="{{ 'pages/security/spring/' | url }}">
+          <div class="ffx-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Canary releases</h3>
+          <p>Drive access with roles and groups, not just flag values. Integrates with Spring Security and Apache Shiro.</p>
+          <span class="ffx-tile__tags">Roles · Groups · Security</span>
+        </a>
+        <a class="ffx-tile" href="{{ 'pages/flipping-strategies/overview/' | url }}">
+          <div class="ffx-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-1M12 12.5v3"/></svg></div>
+          <h3>Custom rules</h3>
+          <p>Write your own predicates or use the built-in ones: whitelisting, time-based, expression-based, or rules from systems such as Drools.</p>
+          <span class="ffx-tile__tags">Whitelist · Release date · Drools</span>
+        </a>
+        <a class="ffx-tile" href="{{ 'pages/stores/overview/' | url }}">
+          <div class="ffx-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></div>
+          <h3>Pluggable stores</h3>
+          <p>Keep features and properties in the store you already run, from an in-memory XML file to a distributed cache.</p>
+          <span class="ffx-tile__tags">JDBC · Redis · Mongo · Cassandra</span>
+        </a>
+        <a class="ffx-tile" href="{{ 'pages/web/restful-api/' | url }}">
+          <div class="ffx-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
+          <h3>RESTful API</h3>
+          <p>Operate FF4j over HTTP from any language or JavaScript frontend. Use <code>FeatureStoreHttp</code> so microservices don't connect to the database directly.</p>
+          <span class="ffx-tile__tags">HTTP · JSON · Polyglot</span>
+        </a>
+        <a class="ffx-tile" href="{{ 'pages/about/advanced-concepts/cli/' | url }}">
+          <div class="ffx-tile__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2M13 15h4"/></svg></div>
+          <h3>Command line</h3>
+          <p>Automate operations, or work over SSH when web ports are blocked in production. The CLI talks directly to your stores.</p>
+          <span class="ffx-tile__tags">Shell · SSH · #devOps</span>
         </a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="mdx-container features">
-  <div class="md-grid container-fluid">
-    <div class="row md-typeset">
-      <div class="col-md-6 col-sm-12 d-block">
-        <h2><b>Feature toggle</b></h2>
-        <p>Enable and disable features at runtime - <b>no deployments</b>.</p>
-        <p>In your code implement multiple paths protected by dynamic predicates
-          <code>(if/then/else)</code>.
-        </p>
+  <!-- ── Showcase ─────────────────────────────────────────── -->
+  <section class="ffx-section">
+    <div class="ffx-section__inner">
+      <p class="ffx-label"><span>02</span>// in action</p>
+      <h2 class="ffx-h2">Built for the people who run production.</h2>
+
+      <div class="ffx-show">
+        <div class="ffx-show__text">
+          <h3>Web console</h3>
+          <p>Manage features and properties from a web UI. It ships as a servlet in the library, so you expose it from your own backend. Available in almost 10 languages.</p>
+          <a class="ffx-link" href="{{ 'pages/web/web-console/' | url }}">Explore the console →</a>
+        </div>
+        <div class="ffx-window">
+          <div class="ffx-card__bar"><span class="ffx-dots"><i></i><i></i><i></i></span><span class="ffx-card__file">/ff4j-web-console</span></div>
+          <img src="pages/home/img/webconsole.png" alt="FF4j web console" loading="lazy"/>
+        </div>
       </div>
-      <div class="col-md-6 d-none d-md-block">
-        <h3><img src="pages/home/img/featuretoggle.svg"/></h3>
+
+      <div class="ffx-show ffx-show--reverse">
+        <div class="ffx-show__text">
+          <h3>RESTful API</h3>
+          <p>Every feature, property and audit event is reachable over HTTP, ready for your frontends, pipelines and scripts.</p>
+          <a class="ffx-link" href="{{ 'pages/web/restful-api/' | url }}">Read the API docs →</a>
+        </div>
+        <div class="ffx-window">
+          <div class="ffx-card__bar"><span class="ffx-dots"><i></i><i></i><i></i></span><span class="ffx-card__file">GET /api/ff4j</span></div>
+          <img src="pages/home/img/console-restapi.png" alt="FF4j REST API" loading="lazy"/>
+        </div>
       </div>
-    </div>
-    <div class="row md-typeset">
-      <div class="col-md-6 d-none d-md-block">
-        <h3><img src="pages/home/img/canaryrelease.svg"/></h3>
-      </div>
-      <div class="col-md-6 col-sm-12 d-block">
-        <h2><b>Canary releases</b></h2>
-        <p>Enable features not only with flag values but also drive access with roles and groups.
-          Different
-          frameworks supported starting by spring security.</p>
-      </div>
-    </div>
-    <div class="row md-typeset">
-      <div class="col-md-6 col-sm-12 d-block">
-        <h2><b>Custom rules</b></h2>
-        <p>Create custom predicates to evaluate if features are enabled or disabled. Some provided
-          like white
-          listing, time-based, expression-based or connect systems like drools.</p>
-      </div>
-      <div class="col-md-6 d-none d-md-block">
-        <h3><img src="pages/home/img/strategy.svg"/></h3>
-      </div>
-    </div>
-    <div class="row md-typeset">
-      <div class="col-md-6 d-none d-md-block">
-        <h3><img src="pages/home/img/webconsole.png"/></h3>
-      </div>
-      <div class="col-md-6 col-sm-12 d-block">
-        <h2><b>Web console</b></h2>
-        <p>Administrate FF4j (including features and properties) with the web UI. Packaged as a
-          servlet in the
-          library you will expose it in your backend applications. Almost 10 languages
-          available.</p>
+
+      <div class="ffx-show">
+        <div class="ffx-show__text">
+          <h3>Command-line interface</h3>
+          <p>A shell for the moments a browser isn't an option. Script toggles into your release process, or fix things live over SSH.</p>
+          <a class="ffx-link" href="{{ 'pages/about/advanced-concepts/cli/' | url }}">Use the CLI →</a>
+        </div>
+        <div class="ffx-window">
+          <div class="ffx-card__bar"><span class="ffx-dots"><i></i><i></i><i></i></span><span class="ffx-card__file">ff4j-cli — zsh</span></div>
+          <img src="pages/home/img/cli.png" alt="FF4j command line interface" loading="lazy"/>
+        </div>
       </div>
     </div>
-    <div class="row md-typeset">
-      <div class="col-md-6 col-sm-12 d-block">
-        <h2><b>RESTful API</b></h2>
-        <p>Operate FF4j through a WEB API. This is the way to go to use ff4j with others languages,
-          specially
-          javascript frontends.(also: leverage on FeatureStoreHttp to avoid microservices to
-          directly connect
-          to the DB.</p>
+  </section>
+
+  <!-- ── Install ──────────────────────────────────────────── -->
+  <section class="ffx-section ffx-section--last">
+    <div class="ffx-section__inner ffx-install">
+      <div>
+        <p class="ffx-label"><span>03</span>// install</p>
+        <h2 class="ffx-h2">One dependency away.</h2>
+        <p class="ffx-muted">Add the core module to your build, describe your features, and start flipping. Spring Boot starters, stores and the web console are optional modules.</p>
+        <div class="ffx-ctas ffx-ctas--left">
+          <a href="{{ page.next_page.url | url }}" class="ffx-btn ffx-btn--primary">Quick start</a>
+          <a href="{{ 'pages/about/core-concepts/architecture/' | url }}" class="ffx-btn ffx-btn--secondary">Architecture</a>
+        </div>
       </div>
-      <div class="col-md-6 d-none d-md-block">
-        <h3><img src="pages/home/img/console-restapi.png"/></h3>
-      </div>
-    </div>
-    <div class="row md-typeset">
-      <div class="col-md-6 d-none d-md-block">
-        <h3><img src="pages/home/img/cli.png"/></h3>
-      </div>
-      <div class="col-md-6 col-sm-12 d-block">
-        <h2><b>Command-line interface</b></h2>
-        <p>To automate things or because web ports may be blocked (you know, production...) you can
-          work through
-          SSH using our Command Line Interface (cli), our Shell #devOps. It will interact directly
-          with
-          storages.</p>
+      <div class="ffx-card">
+        <div class="ffx-card__bar"><span class="ffx-dots"><i></i><i></i><i></i></span><span class="ffx-card__file">pom.xml</span></div>
+<pre class="ffx-card__code ffx-card__code--sm"><span class="tok-key">&lt;dependency&gt;</span>
+  <span class="tok-key">&lt;groupId&gt;</span>org.ff4j<span class="tok-key">&lt;/groupId&gt;</span>
+  <span class="tok-key">&lt;artifactId&gt;</span>ff4j-core<span class="tok-key">&lt;/artifactId&gt;</span>
+  <span class="tok-key">&lt;version&gt;</span><span class="tok-num">${ff4j.version}</span><span class="tok-key">&lt;/version&gt;</span>
+<span class="tok-key">&lt;/dependency&gt;</span></pre>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
+</div>
 {% endblock %}
 {% block content %}{% endblock %}
 {% block footer %}{% endblock %}
