@@ -1,75 +1,107 @@
 # Quickstart
 
-Watch a concise 15-minute walkthrough that highlights key use cases and includes a hands-on
-microservices demo.
+Your first feature toggle, in a few minutes.
+{ .qs-lead }
 
-<iframe width="100%" height="360" src="https://www.youtube.com/embed/P6PtQtOYhus" title="FF4j demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+<div class="qs-paths" markdown>
 
-## With docker
+<a class="qs-path" href="#try-it-with-docker">
+  <span class="qs-path__icon">:material-docker:</span>
+  <span class="qs-path__title">Try it with Docker</span>
+  <span class="qs-path__desc">Run a ready-made sample. No code.</span>
+  <span class="qs-path__meta">~ 1 min</span>
+</a>
 
-If you are reading this section, then the assumption is that you have docker installed on your
-machine. The idea is to showcase a sample spring boot application that is using FF4j for feature
-management. This will help you to understand how to use FF4j in a real world application and also to
-get a feel of how it works.
+<a class="qs-path" href="#add-it-to-your-spring-boot-app">
+  <span class="qs-path__icon">:material-leaf:</span>
+  <span class="qs-path__title">Add it to Spring Boot</span>
+  <span class="qs-path__desc">Toggle a feature in your own app.</span>
+  <span class="qs-path__meta">~ 5 min</span>
+</a>
 
-!!! info "Pre-requisite"
+</div>
 
-      We assume you have docker or podman installed in your machine.
+## Try it with Docker
 
-1. Run by pulling the latest image from docker hub
+<span class="qs-need">:material-check-circle-outline: Docker installed</span>
 
-      ```shell title="Cammand to run ff4j sample spring boot application"
-      docker run -p 8080:8080 ff4j/ff4j-sample-springboot2x:1.8.5
-      ```
+<div class="qs-steps" markdown>
 
-      ```shell title="Expected output in the terminal"
-               _____  _____  _____     __ 
-       _/ ____\/ ____\/  |  |   |__|
-       \   __\\   __\/   |  |_  |  |
-        |  |   |  | /    ^   /  |  |
-        |__|   |__| \____   /\__|  |
-                         |__\______|
-      
-      Brought to you by FF4j Developments team
-      If you like us, consider to give a ⭐ on github, that helps s! https://github.com/ff4j/ff4j/stargazers
-      The application should be available on http://localhost:8080
-      15:30:17.803 INFO  org.ff4j.sample.Application                        : Starting Application v1.8.5 on 9a94abfcef56 with PID 1 (/app.jar started by root in /)
-      15:30:17.810 INFO  org.ff4j.sample.Application                        : No active profile set, falling back to default profiles: default
-      15:30:21.827 INFO  org.ff4j.sample.HomeController                     :  + Features and properties have been created for the sample.
-      15:30:24.181 INFO  org.ff4j.sample.Application                        : Started Application in 7.275 seconds (JVM running for 8.759)
-      ```
+1. **Start the sample**
 
-2. Access the application locally at http://localhost:8080/
+    ```shell
+    docker run -p 8080:8080 ff4j/ff4j-sample-springboot2x:1.8.5
+    ```
 
-> It's that simple! You have successfully started a sample FF4j spring boot application.
+2. **Open the app** at [localhost:8080](http://localhost:8080)
 
-## With spring boot
+3. **Flip a switch** in the FF4j web console, linked from the home page
 
-If you are reading this section, then the assumption is that you have a spring boot application and
-you want to integrate FF4j for feature management. The demo showcases a spring boot application that
-uses [ff4j-spring-boot-starter-webmvc](https://github.com/ff4j/ff4j-spring-boot-starter-parent?tab=readme-ov-file#ff4j-spring-boot-starter-webmvc)
-and boots the application. 
+</div>
 
-!!! info "Pre-requisite"
+## Add it to your Spring Boot app
 
-      We assume you have the following pre-requisites:
+<span class="qs-need">:material-check-circle-outline: Spring Boot web app</span>
+<span class="qs-need">:material-check-circle-outline: Java 17+</span>
+<span class="qs-need">:material-check-circle-outline: Maven</span>
 
-      - Java 17 or higher
-      - Maven 3.6 or higher
-      - Git
+<div class="qs-steps" markdown>
 
+1. **Add the dependency**
 
-1. Clone the repository
+    ```xml title="pom.xml"
+    <dependency>
+      <groupId>org.ff4j</groupId>
+      <artifactId>ff4j-spring-boot-starter-webmvc</artifactId>
+      <version>${ff4j.version}</version>
+    </dependency>
+    ```
 
-      ```shell title="Command to clone the repository"
-      git clone https://github.com/ff4j/ff4j-demo.git
-      ```
-   
-2. Start the application
+2. **Declare a feature**
 
-      ```shell title="Command to start the application"
-      cd ff4j-demo/ff4j-sample-springboot2x
-      mvn spring-boot:run
-      ```
-   
-3. Access the application locally at http://localhost:8080/
+    ```xml title="src/main/resources/ff4j-features.xml"
+    <ff4j xmlns="http://www.ff4j.org/schema/ff4j">
+      <features>
+        <feature uid="hello" enable="true" />
+      </features>
+    </ff4j>
+    ```
+
+3. **Load FF4j**
+
+    ```java title="FF4jConfiguration.java"
+    @Configuration
+    public class FF4jConfiguration {
+
+        @Bean
+        public FF4j ff4j() {
+            return new FF4j(new XmlParser(), "ff4j-features.xml");
+        }
+    }
+    ```
+
+4. **Check the feature in your code**
+
+    ```java
+    if (ff4j.check("hello")) {
+        // ON
+    } else {
+        // OFF
+    }
+    ```
+
+5. **Run and toggle**
+
+    ```shell
+    mvn spring-boot:run
+    ```
+
+    Then flip `hello` at [localhost:8080/ff4j-console](http://localhost:8080/ff4j-console).
+
+</div>
+
+## Watch the demo
+
+<div class="qs-video">
+  <iframe src="https://www.youtube.com/embed/P6PtQtOYhus" title="FF4j demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>

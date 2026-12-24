@@ -67,7 +67,7 @@ nav = [
   ] }
 ]
 
-extra_css = ["stylesheets/bootstrap-grid.min.css", "stylesheets/theme.css", "stylesheets/home.css"]
+extra_css = ["stylesheets/bootstrap-grid.min.css", "stylesheets/theme.css", "stylesheets/home.css", "stylesheets/quickstart.css"]
 
 [project.theme]
 logo = "img/ff4j-logo.svg"
