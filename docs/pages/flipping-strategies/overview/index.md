@@ -8,7 +8,7 @@ FF4j ships ready-made strategies that decide when an enabled feature is really o
 - A strategy runs **only when the feature is enabled** and the user is **allowed**.
 - Attach **one strategy per feature**, in the configuration file or in code.
 - Most strategies take **parameters**; some also read values the caller passes in a **context**.
-- None fits? [Write your own](../../about/core-concepts/flipping-strategy/index.md).
+- None fits? [Write your own](../custom-strategy/index.md).
 
 </div>
 
@@ -118,7 +118,7 @@ Pick the group that matches what should decide, then the strategy.
 
 <div class="cc-components cc-components--group" markdown>
 
-<a class="cc-comp cc-comp--core" href="../../about/core-concepts/flipping-strategy/">
+<a class="cc-comp cc-comp--core" href="../custom-strategy/">
   <span class="cc-comp__icon">:material-tools:</span>
   <span class="cc-comp__body">
     <span class="cc-comp__title">None of these? Write your own</span>

@@ -22,7 +22,7 @@ weight step by step to roll it out, then remove the strategy when it reaches `1`
 
     The draw is made on every `check`, not once per user. The same user can see the feature on
     one call and off on the next. To keep a user on one side, use
-    [Client filter](../client-filter/index.md) or [write your own](../../about/core-concepts/flipping-strategy/index.md)
+    [Client filter](../client-filter/index.md) or [write your own](../custom-strategy/index.md)
     strategy based on a hash of the user id.
 
 ### Dark launch

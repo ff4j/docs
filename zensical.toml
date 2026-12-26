@@ -42,7 +42,8 @@ nav = [
     { "Server filter" = "pages/flipping-strategies/server-filter/index.md" },
     { "Region" = "pages/flipping-strategies/region/index.md" },
     { "Expression" = "pages/flipping-strategies/expression/index.md" },
-    { "Drools" = "pages/flipping-strategies/drools/index.md" }
+    { "Drools" = "pages/flipping-strategies/drools/index.md" },
+    { "Write your own strategy" = "pages/flipping-strategies/custom-strategy/index.md" }
   ] },
   { "Security" = [
     { "Apache Shiro" = "pages/security/apache-shiro/index.md" },

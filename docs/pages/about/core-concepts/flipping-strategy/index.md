@@ -82,6 +82,9 @@ write your own.
     </flipstrategy>
     ```
 
+    The full guide, with tests and pitfalls, is in
+    [Write your own strategy](../../../flipping-strategies/custom-strategy/index.md).
+
 ## Key operations
 
 ??? abstract "Under the hood: `FlippingStrategy` and `FlippingExecutionContext`"
