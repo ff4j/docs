@@ -64,7 +64,9 @@ is `http://<host>:<port>/api/ff4j`.
     ```
 
     `PropertyStoreHttp` has the same constructors. The Spring Boot REST API has no
-    authentication of its own: protect it with Spring Security to use HTTP Basic.
+    authentication of its own: protect it with Spring Security to use HTTP Basic. See
+    [Web console & Spring Boot](../../../security/web-console/index.md), or
+    [REST API (JAX-RS)](../../../security/rest-api/index.md) for `ff4j-webapi`.
 
 ## Key operations
 

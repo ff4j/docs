@@ -46,8 +46,16 @@ nav = [
     { "Write your own strategy" = "pages/flipping-strategies/custom-strategy/index.md" }
   ] },
   { "Security" = [
-    { "Apache Shiro" = "pages/security/apache-shiro/index.md" },
-    { "Spring" = "pages/security/spring/index.md" }
+    { "Overview" = "pages/security/overview/index.md" },
+    { "Feature permissions" = [
+      { "Spring Security" = "pages/security/spring/index.md" },
+      { "Apache Shiro" = "pages/security/apache-shiro/index.md" },
+      { "Write your own manager" = "pages/security/custom-manager/index.md" }
+    ] },
+    { "Protect endpoints" = [
+      { "REST API (JAX-RS)" = "pages/security/rest-api/index.md" },
+      { "Web console & Spring Boot" = "pages/security/web-console/index.md" }
+    ] }
   ] },
   { "Stores" = [
     { "Overview" = "pages/stores/overview/index.md" },

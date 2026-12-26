@@ -20,7 +20,8 @@ framework, and compares them with the roles of the feature.
 Roles are checked only when a manager is set, and only for features that are enabled. Without a
 manager, the roles are kept but ignored. FF4j provides managers for
 [Spring Security](../../../security/spring/index.md) and
-[Apache Shiro](../../../security/apache-shiro/index.md).
+[Apache Shiro](../../../security/apache-shiro/index.md). The [Security](../../../security/overview/index.md)
+section covers them, and how to protect the console and the REST API.
 
 ## Usage
 
@@ -75,7 +76,8 @@ manager, the roles are kept but ignored. FF4j provides managers for
     }
     ```
 
-    `RequestContext` stands for wherever your application keeps the current user.
+    `RequestContext` stands for wherever your application keeps the current user. The full guide,
+    with tests and pitfalls, is in [Write your own manager](../../../security/custom-manager/index.md).
 
 ## Key operations
 
