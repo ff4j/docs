@@ -33,7 +33,7 @@ nav = [
       { "CLI" = "pages/about/advanced-concepts/cli/index.md" }
     ] }
   ] },
-  { "Flipping Strategies" = [
+  { "Flipping strategies" = [
     { "Overview" = "pages/flipping-strategies/overview/index.md" },
     { "Ponderation" = "pages/flipping-strategies/ponderation/index.md" },
     { "Release date" = "pages/flipping-strategies/release-date/index.md" },

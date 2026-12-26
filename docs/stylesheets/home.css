@@ -135,7 +135,7 @@ body:has(.ffx-home) .md-main__inner { margin-top: 0; }
 .ffx-bio {
   max-width: 560px;
   margin: 0 auto 32px;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.7;
   color: #9a9997;
 }
@@ -549,7 +549,7 @@ body:has(.ffx-home) .md-main__inner { margin-top: 0; }
   .ffx-hero::after { width: 420px; height: 320px; bottom: -160px; }
   .ffx-badge { font-size: 11px; padding: 5px 10px; }
   .ffx-title { margin: 20px 0 16px; letter-spacing: -0.04em; }
-  .ffx-bio { font-size: 15px; margin-bottom: 28px; }
+  .ffx-bio { font-size: 16px; margin-bottom: 28px; }
 
   .ffx-ctas { flex-direction: column; align-items: stretch; }
   .ffx-ctas--left { margin-top: 24px; }

@@ -61,10 +61,21 @@ html {
   }
 }
 
+/* Body text: same reading style as the home page intro (Geist, 16px, airy lines) */
+.md-typeset {
+  font-size: 16px;                /* fixed: the theme scales rem up on wide screens */
+  line-height: 1.7;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lead line under each title: the home intro, a step larger */
 h1 + p {
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--md-default-fg-color--light);
 }
 
 img {
