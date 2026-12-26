@@ -1,61 +1,73 @@
-# Property Store
+# Property store
 
-The **Property Store** is a core component of FF4J responsible for storing and retrieving application properties and configuration values. It provides a centralized repository for property definitions, including keys, values, data types, descriptions, scopes, and permissions, and supports retrieval, updates, and persistence across different backends.
+The property store is where FF4j keeps your properties: their names, typed values and descriptions.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
 
-The [**`PropertyStore`**](https://github.com/ff4j/ff4j/blob/v1/ff4j-core/src/main/java/org/ff4j/property/store/PropertyStore.java) is designed to be pluggable, allowing you to choose from various storage backends based on your application's needs. Common implementations include in-memory stores, relational databases, NoSQL databases, and file-based stores.
+- One interface, `PropertyStore`, and **a dozen backends**: in-memory, JDBC, Redis, MongoDB…
+- Swap the backend **without changing** the code that reads properties.
+- Reach it with `ff4j.getPropertiesStore()`.
 
-They are a dozen implementations for different technologies as detailed in the [Store documentation](../../../stores/overview/index.md).
+</div>
 
-## PropertyStore object
+## What it is
 
-```mermaid
-classDiagram
-    direction TB
+The property store is the twin of the [feature store](../feature-store/index.md). FF4j talks to a
+`PropertyStore` interface and you choose the implementation, so properties can start in memory and
+move to a shared database later.
 
-    %% Interface representing property storage
-    class PropertyStore {
-        <<interface>>
+!!! tip "Choosing a backend"
 
-        +createProperty(property: Property)
-        +readProperty(name: String): Property
-        +readAllProperties(): Map
-        +updateProperty(name: String, newValue: String)
-        +updateProperty(property: Property)
-        +deleteProperty(name: String)
-        +existProperty(name: String): boolean
-        +listPropertyNames(): Set
-        +importProperties(properties: Collection)
-        +clear()
-        +isEmpty(): boolean
-    }
-```
+    The [Stores overview](../../../stores/overview/index.md) lists every implementation with its setup.
 
-## Examples
+## Usage
 
-### Initialize FF4j with a Property Store
+=== "Initialize"
 
-```java title="Snippet for initializing FF4j with a Property Store"
-public void initializeFF4jWithPropertyStore() {
-  // Using InMemoryPropertyStore
-  PropertyStore propertyStore = new InMemoryPropertyStore();
-  FF4j ff4j = new FF4j().setPropertyStore(propertyStore);
-}
-```
+    ```java
+    FF4j ff4j = new FF4j();
+    ff4j.setPropertiesStore(new InMemoryPropertyStore("ff4j-features.xml"));
+    ```
 
-### Create and Manage Properties via Property Store
+=== "Manage"
 
-```java title="Snippet for creating and managing properties"
-public void createAndManagePropertyViaPropertyStore() {
-  // Create a new property
-  Property<String> newProperty = new PropertyString("app.theme", "dark");
-  ff4j.getPropertyStore().createProperty(newProperty);
-  // Read the property
-  Property<String> property = ff4j.getPropertyStore().readProperty("app.theme");
-  // Update the property value
-  ff4j.getPropertyStore().updateProperty("app.theme", "light");
-  // Delete the property
-  ff4j.getPropertyStore().deleteProperty("app.theme");
-}
-```
+    ```java
+    PropertyStore store = ff4j.getPropertiesStore();
+
+    store.createProperty(new PropertyString("app.theme", "dark"));
+    store.existProperty("app.theme");                // true
+    Property<?> theme = store.readProperty("app.theme");
+    store.updateProperty("app.theme", "light");
+    store.deleteProperty("app.theme");
+    ```
+
+## Key operations
+
+??? abstract "Under the hood: the `PropertyStore` interface"
+
+    Source: [`org.ff4j.property.store.PropertyStore`](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/property/store/PropertyStore.java)
+
+    ```mermaid
+    classDiagram
+        class PropertyStore {
+            <<interface>>
+            createProperty(Property)
+            readProperty(String) Property
+            readProperty(String, Property) Property
+            readAllProperties() Map
+            updateProperty(String, String)
+            updateProperty(Property)
+            deleteProperty(String)
+            existProperty(String) boolean
+            listPropertyNames() Set
+            isEmpty() boolean
+            importProperties(Collection)
+            clear()
+            createSchema()
+        }
+        class InMemoryPropertyStore
+        PropertyStore <|.. InMemoryPropertyStore
+    ```
+
+    `readProperty(name, defaultValue)` returns `defaultValue` when the property doesn't exist.

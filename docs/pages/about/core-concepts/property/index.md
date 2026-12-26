@@ -1,135 +1,105 @@
 # Property
 
-Property represents a configuration parameter that can be associated with features or used
-independently within the FF4J framework. Properties allow you to store various types of data, such
-as strings, integers, booleans, and more, which can be utilized to control feature behavior or
-application settings.
+A property is a named, typed configuration value you can read and change at runtime.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
 
-A [**`Property`**](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/property/Property.java)
-is an entity representing any kind of value or configuration. It has an unique name and a value.
-This value can be of any type and this the reason why, in ff4j, we chose to implement it with
-generics **`Property<?>`**. There is a Property implementation for each Java Raw Type as shown in
-the example below.
+- A property has a **name** and a **typed value**: a string, a number, a date, a log level…
+- Use it **on its own** as application configuration, or **attach it to a feature** as context.
+- You can restrict it to a **fixed set of values**, or mark it **read-only**.
 
-!!!note "Note"
+</div>
 
-    There is no JSR for properties at the moment. [`commons-configuration`](https://commons.apache.org/proper/commons-configuration/) proposes a definition that has been also used within ’Archaius’. The model of `ff4j` is more broad but you can work with `commons-configurations`.
+## What it is
 
-## Property object
+Features answer "on or off?". Properties answer "with which value?": a timeout, a theme, a limit.
+Like features, they live in a store and can be changed without redeploying.
 
-```mermaid
-classDiagram
-    direction TB
+## Usage
 
-    class Property~T~ {
-        <<abstract>>
-        -readOnly: boolean
-        -name: String
-        -description: String
-        -type: String
-        -value: T
-        -fixedValues: Set~T~
-        +Property()
-        +Property(name: String)
-        +Property(name: String, valueStr: String)
-        +Property(name: String, value: T, fixed: Set~T~)
-        +add2FixedValueFromString(v: String)
-        +add2FixedValue(value: T)
-        +abstract fromString(v: String): T
-        +parameterizedType(): Class
-        +asString(): String
-        +asInt(): int
-        +asDouble(): double
-        +asBoolean(): boolean
-        +getValue(): T
-        +setValue(value: T)
-        +setValueFromString(value: String)
-        +getName(): String
-        +setName(name: String)
-        +getFixedValues(): Set~T~
-        +setFixedValues(fixedValues: Set~T~)
-        +toString(): String
-        +toJson(): String
-        +getType(): String
-        +setType(type: String)
-        +getDescription(): String
-        +setDescription(description: String)
-        +isReadOnly(): boolean
-        +setReadOnly(readOnly: boolean)
+=== "Create"
+
+    ```java
+    PropertyString theme = new PropertyString("app.theme", "dark");
+    ff4j.createProperty(theme);
+
+    // Read it anywhere
+    String value = ff4j.getPropertyAsString("app.theme");   // "dark"
+    ```
+
+=== "Attach to a feature"
+
+    ```java
+    Feature checkout = new Feature("new-checkout", true);
+    checkout.addProperty(new PropertyInt("timeout", 30));
+    ff4j.createFeature(checkout);
+
+    // Later
+    int timeout = ff4j.getFeature("new-checkout")
+                      .getProperty("timeout")
+                      .asInt();   // 30
+    ```
+
+=== "Custom type"
+
+    Extend `Property<T>` and implement `fromString`. Passing the allowed values to the constructor
+    restricts the property to them.
+
+    ```java title="CardinalPoint.java"
+    public class CardinalPoint extends Property<CardinalPoint.Point> {
+
+        public enum Point { NORTH, SOUTH, EAST, WEST }
+
+        public CardinalPoint(String name, Point value) {
+            super(name, value, Point.values());   // only these values are allowed
+        }
+
+        @Override
+        public Point fromString(String v) {
+            return Point.valueOf(v);
+        }
     }
-```
+    ```
 
-## Examples
+## Key operations
 
-### Create and Manage Properties
+??? abstract "Under the hood: the `Property<T>` class"
 
-```java title="Snippet for creating and managing properties"
-public void createAndManageProperty() {
-  // Create a new String property
-  PropertyString myProp = new PropertyString("myStringProp", "defaultValue");
-  ff4j.getPropertyStore().create(myProp);
-  // Retrieve the property
-  PropertyString retrievedProp = (PropertyString) ff4j.getPropertyStore().read("myStringProp");
-  // Update the property value
-  retrievedProp.setValue("newValue");
-  ff4j.getPropertyStore().update(retrievedProp);
-  // Delete the property
-  ff4j.getPropertyStore().delete("myStringProp");
-}
-```
+    Source: [`org.ff4j.property.Property`](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/property/Property.java)
 
-### Using Properties in Features
+    ```mermaid
+    classDiagram
+        class Property~T~ {
+            <<abstract>>
+            - String name
+            - String description
+            - String type
+            - T value
+            - Set~T~ fixedValues
+            - boolean readOnly
+            + fromString(String v)* T
+            + getValue() T
+            + setValue(T value)
+            + asString() String
+            + asInt() int
+            + asDouble() double
+            + asBoolean() boolean
+            + add2FixedValue(T value)
+            + toJson() String
+        }
+    ```
 
-```java title="Snippet for using properties in features"
-public void usePropertyInFeature() {
-  // Create a feature with a custom property
-  Feature featureWithProp = new Feature("featureWithProp", true);
-  PropertyInt timeoutProp = new PropertyInt("timeout", 30);
-  featureWithProp.addProperty(timeoutProp);
-  ff4j.getFeatureStore().create(featureWithProp);
-  // Retrieve and use the property
-  Feature retrievedFeature = ff4j.getFeatureStore().read("featureWithProp");
-  PropertyInt retrievedTimeoutProp = (PropertyInt) retrievedFeature.getProperty("timeout");
-  int timeoutValue = retrievedTimeoutProp.getValue();
-}
-```
+    Each field also has a getter and a setter. A subclass only has to implement `fromString`,
+    which turns the stored text back into a typed value.
 
-### Custom Property Implementation
+    Built-in types: `PropertyString`, `PropertyBoolean`, `PropertyInt`, `PropertyLong`, `PropertyShort`,
+    `PropertyByte`, `PropertyDouble`, `PropertyFloat`, `PropertyBigInteger`, `PropertyBigDecimal`,
+    `PropertyDate`, `PropertyCalendar`, `PropertyInstant`, `PropertyLocalDateTime`, `PropertyLogLevel`,
+    `PropertyClass`.
 
-```java title="Snippet for creating a custom property type"
-import org.ff4j.property.Property;
-import org.ff4j.test.property.CardinalPoint.Point;
+??? info "How does this relate to commons-configuration?"
 
-public class CardinalPoint extends Property<Point> {
-
-  private static final long serialVersionUID = 1792311055570779010L;
-
-  public static enum Point {NORTH, SOUTH, EAST, WEST};
-
-  public CardinalPoint(String uid, Point lvl) {
-    super(uid, lvl, Point.values());
-  }
-
-  public Point fromString(String v) {
-    return Point.valueOf(v);
-  }
-
-  public void north() {
-    setValue(Point.NORTH);
-  }
-
-  public void south() {
-    setValue(Point.SOUTH);
-  }
-
-  public void east() {
-    setValue(Point.EAST);
-  }
-
-  public void west() {
-    setValue(Point.WEST);
-  }
-}
-```
+    There is no JSR for properties. [Apache `commons-configuration`](https://commons.apache.org/proper/commons-configuration/)
+    proposes a model, also used by Archaius. The FF4j model is broader, but you can still work with
+    `commons-configuration`.

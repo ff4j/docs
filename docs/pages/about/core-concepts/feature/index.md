@@ -1,118 +1,95 @@
 # Feature
 
-The **Feature** term is used to represent functionality or treatment in an application. It is 
-identified by a unique identifier (uid).
+A feature is a flag that turns a piece of your application on or off at runtime, without a redeploy.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
 
-A Feature models a unit of application behavior whose state can be changed at runtime. Features can
-affect any layer of an application, from the user interface to data access. FF4J provides
-integration points for each layer (see the illustration).
+- Each feature has a **unique id** (`uid`) and an **on/off state**.
+- Your code asks `ff4j.check("uid")` and runs the matching branch.
+- You can add a **group**, **permissions** or a **flipping strategy** when you need them.
 
-![application-layers.svg](img/application-layers.svg)
+</div>
 
-A feature toggle (or feature flag) allows you to enable or disable functionality at runtime,
-controlling how the code executes without redeploying.
+## What it is
 
-Each feature acts as a flag. For a feature with identifier `f1`, the code snippet to check its state
-looks like:
+A feature models one unit of behavior: a new button, a new algorithm, a new data source. It can live in
+any layer of your application, from the user interface down to data access. FF4j provides an
+integration point for each layer.
 
-```java title="Snippet for checking the state of a feature"
+![Application layers where a feature can be checked](img/application-layers.svg)
+
+In code, a feature is just a condition:
+
+```java
 if (ff4j.check("f1")) {
-    System.out.println("The feature 'f1' is 'ON'");
+    // new behavior
 } else {
-    System.out.println("The feature 'f1' is 'OFF'");
+    // current behavior
 }
 ```
 
-## Feature object
+## Usage
 
-With the library FF4J, a [`Feature`](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/core/Feature.java) is an object with multiple attributes (not only identifier and state):
+=== "Create"
 
-- A text **description** to explain the purpose
-- An _optional_ **groupName** to toggle multiple features at once (see [`FeatureGroup`](../../advanced-concepts/feature-groups/index.md))
-- An _optional_ **set of permissions** to implement RBAC access. (see [`Permissions`](#permissions-and-security))
-- An _optional_ **flipping strategy** to implement your predicates (see [`FlippingStrategy`](../../../flipping-strategies/blacklist/index.md)) 
-- A **key/value map** named `customProperties` to create some context
+    ```java
+    // Disabled, no description, group, permissions or strategy
+    Feature f1 = new Feature("f1");
 
-```mermaid
-classDiagram
-    %% FF4J Feature class
-    class Feature {
-        - String uid
-        - boolean enable
-        - String description
-        - String group
-        - Set<String> permissions
-        - FlippingStrategy flippingStrategy
-        - Map<String, Property> customProperties
+    // Enabled, with a description
+    Feature f2 = new Feature("f2", true, "This is feature f2");
 
-        + Feature(String uid)
-        + Feature(String uid, boolean penable)
-        + Feature(String uid, boolean penable, String description)
-        + Feature(String uid, boolean penable, String description, String group)
-        + Feature(String uid, boolean penable, String description, String group, Collection<String> auths)
-        + Feature(String uid, boolean penable, String description, String group, Collection<String> auths, FlippingStrategy strat)
-        + Feature(Feature f)
+    ff4j.createFeature(f2);
+    ```
 
-        + String getUid()
-        + void setUid(String uid)
+=== "Check"
 
-        + boolean isEnable()
-        + void setEnable(boolean enable)
-        + void enable()
-        + void disable()
-        + void toggle()
-
-        + String getDescription()
-        + void setDescription(String description)
-
-        + String getGroup()
-        + void setGroup(String group)
-
-        + Set<String> getPermissions()
-        + void setPermissions(Set<String> permissions)
-
-        + FlippingStrategy getFlippingStrategy()
-        + void setFlippingStrategy(FlippingStrategy fs)
-        + String displayStrategyClassName()
-
-        + Property getProperty(String propId)
-        + void addProperty(Property p)
-
-        + Map<String, Property> getCustomProperties()
-        + void setCustomProperties(Map<String, Property> props)
-
-        + String toJson()
+    ```java
+    if (ff4j.check("f1")) {
+        System.out.println("f1 is ON");
+    } else {
+        System.out.println("f1 is OFF");
     }
-```
+    ```
 
-## Examples
+=== "Enable / Disable"
 
-### Create a feature
+    ```java
+    ff4j.enable("f1");   // turn ON
+    ff4j.disable("f1");  // turn OFF
+    ```
 
-```java title="Snippet for creating a feature"
-// feature f1 is created with default values (disabled, no description, no group, no permissions, no flipping strategy)
-Feature f1 = new Feature("f1");
-// feature f2 is created with custom values (enabled, description, no group, no permissions, no flipping strategy)
-Feature f2 = new Feature("f2", true, "This is feature f2");
-```
+## Key operations
 
-### Check the state of a feature
+??? abstract "Under the hood: the `Feature` class"
 
-```java title="Snippet for checking the state of a feature"
-if (ff4j.check("f1")) {
-    System.out.println("The feature 'f1' is 'ON'");
-} else {
-    System.out.println("The feature 'f1' is 'OFF'");
-}
-```
+    Source: [`org.ff4j.core.Feature`](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/core/Feature.java)
 
-### Enable/Disable a feature
+    Only `uid` is required. A feature is off by default, and can also carry a
+    [group](../feature-groups/index.md), [permissions](../../../security/spring/index.md), a
+    [flipping strategy](../../../flipping-strategies/overview/index.md) and
+    [custom properties](../property/index.md).
 
-```java title="Snippet for enabling/disabling a feature"
-// To toggle 'ON' the feature 'f1'
-ff4j.enable("f1");
-// To toggle 'OFF' the feature 'f1'
-ff4j.disable("f1");
-```
+    ```mermaid
+    classDiagram
+        class Feature {
+            - String uid
+            - boolean enable
+            - String description
+            - String group
+            - Set~String~ permissions
+            - FlippingStrategy flippingStrategy
+            - Map~String, Property~ customProperties
+            + enable()
+            + disable()
+            + toggle()
+            + addProperty(Property p)
+            + getProperty(String name) Property
+            + toJson() String
+        }
+    ```
+
+    Each attribute also has a getter and a setter. Constructors accept the attributes in order:
+    `Feature(uid)`, `Feature(uid, enable)`, `Feature(uid, enable, description)`, and so on up to
+    `Feature(uid, enable, description, group, permissions, strategy)`.

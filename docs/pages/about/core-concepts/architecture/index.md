@@ -1,88 +1,123 @@
 # Architecture
 
-The architecture of **FF4j** is designed to be modular and scalable, allowing for easy maintenance
-and future growth. It consists of several key components that work together to provide a seamless
-user experience.
+How the pieces of FF4j fit together, in one picture.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
+
+- Your code asks **one question**: is this feature on?
+- **FF4j core** answers it, using rules called flipping strategies.
+- Features, properties and audit events live in **stores** you can swap.
+- A **REST API** and a **web console** let you change features at runtime.
+
+</div>
+
+## What it is
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 40, "rankSpacing": 50}}}%%
 flowchart TB
-    %% ===== Application Layer =====
-    subgraph APP["Application / Clients"]
-        UI["UI / Frontend"]
-        BACKEND["Backend Services"]
-        RESTC["REST Clients"]
-    end
+    APP("<b>Your application</b><br/>UI · services · REST clients")
+    ADMIN("<b>Management</b><br/>REST API · Web Console")
+    CORE("<b>FF4j core</b><br/>checks state · roles · rules")
+    STRAT("<b>Flipping strategies</b><br/>date · user · percentage…")
+    STORES("<b>Stores</b><br/>features · properties · events")
 
-    %% ===== FF4J Core =====
-    subgraph CORE["FF4J Core Engine"]
-        FF4J["FF4j"]
-    end
+    APP -- "check('f1')" --> CORE
+    ADMIN -- "enable / disable" --> CORE
+    CORE --> STRAT
+    CORE <--> STORES
 
-    %% ===== Stores =====
-    subgraph STORES["Stores (Pluggable)"]
-        FS["Feature Store"]
-        PS["Property Store"]
-        ER["Event / Audit Repository"]
-    end
-
-    %% ===== Strategies =====
-    subgraph STRATEGY["Flipping Strategies"]
-        STRAT["Custom Strategies"]
-    end
-
-    %% ===== Management =====
-    subgraph ADMIN["Management"]
-        API["REST API"]
-        CONSOLE["Web Console / Admin UI"]
-    end
-
-    %% ===== Relationships =====
-    UI --> FF4J
-    BACKEND --> FF4J
-    RESTC --> FF4J
-
-    FF4J --> FS
-    FF4J --> PS
-    FF4J --> ER
-    FF4J --> STRAT
-
-    API --> FF4J
-    CONSOLE --> FF4J
+    classDef core fill:#2fbf71,stroke:#1f6c4f,color:#fff;
+    classDef box fill:transparent,stroke:#2fbf71,stroke-width:1px;
+    class CORE core;
+    class APP,ADMIN,STRAT,STORES box;
 ```
 
-### Application / Clients
+<div class="cc-components" markdown>
 
-This is your application. It can be:
+<a class="cc-comp cc-comp--core" href="#key-operations">
+  <span class="cc-comp__icon">:material-cog-outline:</span>
+  <span class="cc-comp__body">
+    <span class="cc-comp__title">FF4j core</span>
+    <span class="cc-comp__desc">The decision maker. Every rule is applied here before a feature is allowed.</span>
+  </span>
+</a>
 
-- A web UI
-- Backend services
-- External systems calling REST APIs
+<a class="cc-comp" href="../feature/">
+  <span class="cc-comp__icon">:material-application-outline:</span>
+  <span class="cc-comp__body">
+    <span class="cc-comp__title">Your application</span>
+    <span class="cc-comp__desc">Asks whether a feature is on, then runs the right code path.</span>
+  </span>
+</a>
 
-These clients interact with FF4j(FF4j Core Engine) to check feature states and make decisions whether to enable or disable based on them.
+<a class="cc-comp" href="../../../flipping-strategies/overview/">
+  <span class="cc-comp__icon">:material-call-split:</span>
+  <span class="cc-comp__body">
+    <span class="cc-comp__title">Flipping strategies</span>
+    <span class="cc-comp__desc">Rules that refine "on": by date, user, percentage… or your own.</span>
+  </span>
+</a>
 
-### Management
+<a class="cc-comp" href="../../../stores/overview/">
+  <span class="cc-comp__icon">:material-database-outline:</span>
+  <span class="cc-comp__body">
+    <span class="cc-comp__title">Stores</span>
+    <span class="cc-comp__desc">Keep features, properties and events: in-memory, JDBC, Redis…</span>
+  </span>
+</a>
 
-This component provides interfaces for managing features, properties, and events. It includes:
+<a class="cc-comp" href="../../../web/web-console/">
+  <span class="cc-comp__icon">:material-monitor-dashboard:</span>
+  <span class="cc-comp__body">
+    <span class="cc-comp__title">Management</span>
+    <span class="cc-comp__desc">Change features at runtime from the REST API or the Web Console.</span>
+  </span>
+</a>
 
-- REST API: For programmatic access to manage features and properties.
-- Web Console / Admin UI: A user-friendly interface for administrators to manage features and view events
+</div>
 
-### FF4j Core Engine
+## Usage
 
-This is the central decision maker. The judge that evaluates all rules before allowing a feature. The responsibility of this component is to:
+=== "Set up"
 
-- Check if a feature exists
-- Check if it is enabled
-- Apply flipping strategies (rules)
-- Check permissions
-- Record events (if configured)
+    ```java
+    // FF4j core + in-memory stores, loaded from an XML file
+    FF4j ff4j = new FF4j("ff4j-features.xml");
 
-### Stores (Pluggable)
+    // Optional: record every check as an audit event
+    ff4j.audit(true);
+    ```
 
-FF4j supports pluggable stores for features, properties, and events. This allows you to choose the storage solution that best fits your needs. Check the [stores documentation](../../../stores/overview/index.md) for more details.
+=== "Swap a store"
 
-### Flipping Strategies
+    ```java
+    // Same core, features and properties now kept in a database
+    ff4j.setFeatureStore(new JdbcFeatureStore(dataSource));
+    ff4j.setPropertiesStore(new JdbcPropertyStore(dataSource));
+    ```
 
-Flipping strategies are the rules that determine whether a feature is enabled or not. FF4j provides several built-in strategies, and you can also create custom strategies to implement your specific logic. Check the [flipping strategies documentation](../../../flipping-strategies/overview/index.md) for more details.
+## Key operations
+
+??? abstract "Under the hood: what FF4j core checks on every `ff4j.check(...)`"
+
+    ```mermaid
+    flowchart LR
+        A["check('f1')"] --> B{"Exists?"}
+        B -- no --> X["Error<br/>(or created OFF, if auto-create is on)"]
+        B -- yes --> C{"Enabled?"}
+        C -- no --> OFF["OFF"]
+        C -- yes --> D{"Permissions<br/>granted?"}
+        D -- no --> OFF
+        D -- yes --> E{"Strategy<br/>says yes?"}
+        E -- no --> OFF
+        E -- yes --> ON["ON"]
+    ```
+
+    1. **Exists**: the feature must be declared in the feature store. Otherwise FF4j throws a `FeatureNotFoundException`, or creates the feature disabled if auto-create is on.
+    2. **Enabled**: its on/off switch must be on.
+    3. **Permissions**: if roles are set and security is configured, the current user must have one of them. See [Security](../../../security/spring/index.md).
+    4. **Strategy**: if a flipping strategy is attached, it must return `true`.
+
+    If audit is enabled, each check is also recorded as an event. See [Audit](../../advanced-concepts/audit/index.md).

@@ -1,0 +1,160 @@
+/* ==========================================================================
+   FF4j core concepts — lead, "at a glance" card, folded technical panes.
+   Same palette as quickstart.css (green accent, Geist Mono).
+   ========================================================================== */
+
+.md-typeset {
+  --cc-accent: #2fbf71;
+  --cc-accent-soft: rgba(47, 191, 113, 0.1);
+  --cc-line: var(--md-default-fg-color--lightest);
+  --cc-card: var(--md-code-bg-color);
+  --cc-mono: var(--md-code-font-family, "Geist Mono", ui-monospace, monospace);
+}
+
+/* ── Lead ─────────────────────────────────────────────────────────────── */
+.md-typeset .cc-lead {
+  margin: -0.4rem 0 1.4rem;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+}
+
+/* ── At a glance ──────────────────────────────────────────────────────── */
+.md-typeset .cc-glance {
+  position: relative;
+  margin: 0 0 2rem;
+  padding: 1.6rem 1.2rem 0.6rem;
+  border: 1px solid var(--cc-line);
+  border-left: 3px solid var(--cc-accent);
+  border-radius: 10px;
+  background: var(--cc-accent-soft);
+}
+.md-typeset .cc-glance::before {
+  content: "AT A GLANCE";
+  position: absolute;
+  top: 0.6rem;
+  left: 1.2rem;
+  font-family: var(--cc-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--cc-accent);
+}
+.md-typeset .cc-glance > ul {
+  margin: 0.3rem 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.md-typeset .cc-glance > ul > li {
+  position: relative;
+  margin: 0 0 0.35rem;
+  padding-left: 1.1rem;
+}
+.md-typeset .cc-glance > ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 0.1rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--cc-accent);
+}
+
+/* ── Tables: API names in the first column read as code ──────────────── */
+.md-typeset .cc-table table:not([class]) {
+  font-size: 0.74rem;
+}
+.md-typeset .cc-table table:not([class]) td:first-child {
+  font-family: var(--cc-mono);
+  white-space: nowrap;
+}
+
+/* ── "Under the hood" panes (collapsed technical detail) ──────────────── */
+.md-typeset details.abstract {
+  border: 1px solid var(--cc-line);
+  border-radius: 10px;
+  background: var(--cc-card);
+  box-shadow: none;
+}
+.md-typeset details.abstract > summary {
+  background: transparent;
+  font-family: var(--cc-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset details.abstract > summary::before {
+  background-color: var(--cc-accent);
+}
+.md-typeset details.abstract[open] > summary {
+  border-bottom: 1px solid var(--cc-line);
+}
+
+/* ── Component cards (Architecture) ───────────────────────────────────── */
+.md-typeset .cc-components {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 1.4rem 0 2rem;
+}
+@media (max-width: 40em) {
+  .md-typeset .cc-components { grid-template-columns: 1fr; }
+}
+/* Markdown wraps each card in a <p>: let the cards be the grid items */
+.md-typeset .cc-components > p { display: contents; }
+
+.md-typeset a.cc-comp {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--cc-line);
+  border-radius: 12px;
+  background: var(--cc-card);
+  color: var(--md-default-fg-color);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.md-typeset a.cc-comp,
+.md-typeset a.cc-comp:hover,
+.md-typeset a.cc-comp * {
+  text-decoration: none !important;
+}
+.md-typeset a.cc-comp:hover {
+  border-color: var(--cc-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -12px rgba(47, 191, 113, 0.45);
+}
+
+.md-typeset .cc-comp__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 8px;
+  background: var(--cc-accent-soft);
+  color: var(--cc-accent);
+}
+.md-typeset .cc-comp__icon svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+
+.md-typeset .cc-comp__body { display: flex; flex-direction: column; gap: 0.2rem; }
+.md-typeset .cc-comp__title { font-weight: 700; font-size: 0.85rem; }
+.md-typeset .cc-comp__desc {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color--light);
+}
+
+/* The core: full width, highlighted, it is the hub of the diagram above */
+.md-typeset a.cc-comp--core {
+  grid-column: 1 / -1;
+  border-color: var(--cc-accent);
+  background: var(--cc-accent-soft);
+}
+.md-typeset a.cc-comp--core .cc-comp__icon {
+  background: var(--cc-accent);
+  color: #fff;
+}

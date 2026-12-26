@@ -1,62 +1,79 @@
-# Feature Store
+# Feature store
 
-The **Feature Store** is a critical component of FF4J that manages the storage and retrieval of feature toggles. It provides a centralized repository for all feature definitions, including their states (enabled/disabled), descriptions, groups, permissions, and any associated flipping strategies.
+The feature store is where FF4j keeps your features: their state, groups, permissions and strategies.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
 
-The Feature Store is designed to be pluggable, allowing you to choose from various storage backends based on your application's needs. Common implementations include in-memory stores, relational databases, NoSQL databases, and file-based stores.
+- One interface, `FeatureStore`, and **a dozen backends**: in-memory, JDBC, Redis, MongoDB…
+- Swap the backend **without changing** the code that checks features.
+- Reach it with `ff4j.getFeatureStore()`.
 
-You will find CRUD operations and utility method to interact with features (createSchema, grantPermissions,). They are a dozen implementations for different technologies as detailed in the [Store documentation](../../../stores/overview/index.md).
+</div>
 
-## FeatureStore object
+## What it is
 
-```mermaid
-classDiagram
-    class FeatureStore {
-        <<interface>>
-        enable(String)
-        disable(String)
-        exist(String): boolean
-        create(Feature)
-        read(String): Feature
-        readAll(): Map
-        delete(String)
-        update(Feature)
-        enableGroup(String)
-        disableGroup(String)
-        readGroup(String): Map
-        readAllGroups(): Set
-        clear()
-        importFeatures(Collection)
-        createSchema()
-    }
-```
+FF4j never hard-codes where features are saved. It talks to a `FeatureStore`, and you choose the
+implementation. Start in memory, from an XML file, and move to a database when you need features
+shared across instances or changed from the web console.
 
-## Examples
+!!! tip "Choosing a backend"
 
-### Initialize FF4j with a Feature Store
+    The [Stores overview](../../../stores/overview/index.md) lists every implementation with its setup.
 
-```java title="Snippet for initializing FF4j with a Feature Store"
-// Using InMemoryFeatureStore
-FeatureStore featureStore = new InMemoryFeatureStore();
-FF4j ff4j = new FF4j(featureStore);
-```
+## Usage
 
-### Create and Manage Features via Feature Store
+=== "Initialize"
 
-```java title="Snippet for creating and managing features"
-// Create a new feature
-Feature newFeature = new Feature("new-feature", false, "This is a new feature");
-ff4j.getFeatureStore().create(newFeature);
-// Enable the feature
-ff4j.getFeatureStore().enable("new-feature");
-// Check if the feature exists
-boolean exists = ff4j.getFeatureStore().exist("new-feature");
-// Read the feature
-Feature feature = ff4j.getFeatureStore().read("new-feature");
-// Disable the feature
-ff4j.getFeatureStore().disable("new-feature");
-// Delete the feature
-ff4j.getFeatureStore().delete("new-feature");
-```
+    ```java
+    FF4j ff4j = new FF4j();
+    ff4j.setFeatureStore(new InMemoryFeatureStore("ff4j-features.xml"));
+    ```
 
+=== "Manage"
+
+    ```java
+    FeatureStore store = ff4j.getFeatureStore();
+
+    store.create(new Feature("new-feature", false, "This is a new feature"));
+    store.enable("new-feature");
+    store.exist("new-feature");               // true
+    Feature f = store.read("new-feature");
+    store.disable("new-feature");
+    store.delete("new-feature");
+    ```
+
+## Key operations
+
+??? abstract "Under the hood: the `FeatureStore` interface"
+
+    Source: [`org.ff4j.core.FeatureStore`](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/core/FeatureStore.java)
+
+    ```mermaid
+    classDiagram
+        class FeatureStore {
+            <<interface>>
+            create(Feature)
+            read(String) Feature
+            readAll() Map
+            update(Feature)
+            delete(String)
+            exist(String) boolean
+            enable(String)
+            disable(String)
+            grantRoleOnFeature(String, String)
+            removeRoleFromFeature(String, String)
+            enableGroup(String)
+            disableGroup(String)
+            existGroup(String) boolean
+            readGroup(String) Map
+            readAllGroups() Set
+            addToGroup(String, String)
+            removeFromGroup(String, String)
+            importFeatures(Collection)
+            clear()
+            createSchema()
+        }
+        class InMemoryFeatureStore
+        FeatureStore <|.. InMemoryFeatureStore
+    ```
