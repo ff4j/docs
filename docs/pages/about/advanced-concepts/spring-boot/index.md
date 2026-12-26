@@ -1,38 +1,41 @@
-# Spring Boot
+# Spring boot
 
-FF4j provides Spring Boot starters that help integrate FF4j into a Spring Boot
-application. The starters provide auto-configuration for FF4j, making it easy to set up and use. With
-the starters, you can easily enable or disable features in your application based on the
-configuration of FF4j.
+The FF4j Spring Boot starters add an `FF4j` bean, a REST API and, for Spring MVC, the Web Console.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
 
-FF4j provides two Spring Boot starters:
+- **Two starters**: `ff4j-spring-boot-starter-webmvc` and `ff4j-spring-boot-starter-webflux` (beta).
+- Adds the **REST API** at `/api/ff4j`, **OpenAPI** docs, and the **Web Console** at `/ff4j-web-console` (webmvc only).
+- Configured with `ff4j.*` keys in `application.yml`.
+- `@Flip`, `@FF4JFeature` and `@FF4JProperty` **work out of the box**.
 
-- [`ff4j-spring-boot-starter-webmvc`](https://github.com/ff4j/ff4j-spring-boot-starter-parent?tab=readme-ov-file#ff4j-spring-boot-starter-webmvc) -
-  The starter for Spring MVC applications.
-- [`ff4j-spring-boot-starter-webflux`](https://github.com/ff4j/ff4j-spring-boot-starter-parent?tab=readme-ov-file#ff4j-spring-boot-starter-webflux) -
-  The starter for Spring WebFlux applications.
+</div>
 
-| Feature               |  ff4j-spring-boot-starter-webmvc  | ff4j-spring-boot-starter-webflux  |
-|-----------------------|:---------------------------------:|:---------------------------------:|
-| RESTful APIs          |                 ✅                 |                 ✅                 |
-| OpenAPI Documentation |                 ✅                 |                 ✅                 |
-| Web Console           |                 ✅                 |                 ❌                  |
+## What it is
 
-## Sample
+Add a starter and Spring Boot sets FF4j up for you. If you declare no `FF4j` bean, the starter
+creates an empty one that keeps features in memory. Most applications declare their own bean so
+they can load a [configuration file](../../core-concepts/configuration/index.md) or use a
+[store](../../core-concepts/feature-store/index.md).
 
-### With `ff4j-spring-boot-starter-webmvc`
+The **webmvc** starter is the complete one: REST API, OpenAPI docs and Web Console. The
+**webflux** starter gives the REST API and OpenAPI docs only, and is still in beta.
 
-!!! info
+The starter also scans the FF4j Spring packages, so the [`@Flip`](../aop/index.md) annotation
+and [field injection](../spring-annotations/index.md) need no extra setup.
 
-    The complete sample is available in the [ff4j-spring-boot-starter-webmvc-sample](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-spring-boot-samples/ff4j-spring-boot-starter-webmvc-sample)
+!!! info "Samples"
 
-=== "1. Dependency"
+    Complete projects:
+    [webmvc sample](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-spring-boot-samples/ff4j-spring-boot-starter-webmvc-sample) ·
+    [webflux sample](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-spring-boot-samples/ff4j-spring-boot-starter-webflux-sample)
 
-    Add the dependency `ff4j-spring-boot-starter-webmvc`
+## Usage
 
-    ```xml title="pom.xml"
+=== "Add the dependency"
+
+    ```xml title="pom.xml (Spring MVC)"
     <dependency>
       <groupId>org.ff4j</groupId>
       <artifactId>ff4j-spring-boot-starter-webmvc</artifactId>
@@ -40,38 +43,7 @@ FF4j provides two Spring Boot starters:
     </dependency>
     ```
 
-=== "2. Configuration"
-
-    Configure FF4j
-
-    ```kotlin title="FF4JConfiguration.kt"
-    import org.ff4j.FF4j
-    import org.ff4j.conf.XmlParser
-    import org.springframework.context.annotation.Bean
-    import org.springframework.context.annotation.Configuration
-    
-    @Configuration
-    class FF4JConfiguration {
-      @Bean
-      fun getFF4J(): FF4j = FF4j(XmlParser(), "ff4j-features.xml")
-    }
-    ```
-
-=== "3. Bootstrap"
-
-    Run the application with `mvn spring-boot:run` and access the FF4j web console at `http://localhost:8080/ff4j-console`
-
-### With `ff4j-spring-boot-starter-webflux`
-
-!!! info
-
-    The complete sample is available in the [ff4j-spring-boot-starter-webflux-sample](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-spring-boot-samples/ff4j-spring-boot-starter-webflux-sample)
-
-=== "1. Dependency"
-
-    Add the dependency `ff4j-spring-boot-starter-webflux`
-
-    ```xml title="pom.xml"
+    ```xml title="pom.xml (Spring WebFlux, beta)"
     <dependency>
       <groupId>org.ff4j</groupId>
       <artifactId>ff4j-spring-boot-starter-webflux</artifactId>
@@ -79,23 +51,99 @@ FF4j provides two Spring Boot starters:
     </dependency>
     ```
 
-=== "2. Configuration"
+=== "Declare your FF4j bean"
 
-    Configure FF4j
+    Your bean replaces the default, empty one.
 
-    ```kotlin title="FF4JConfiguration.kt"
-    import org.ff4j.FF4j
-    import org.ff4j.conf.XmlParser
-    import org.springframework.context.annotation.Bean
-    import org.springframework.context.annotation.Configuration
-    
+    ```java title="FF4jConfig.java"
     @Configuration
-    class FF4JConfiguration {
+    public class FF4jConfig {
+
       @Bean
-      fun getFF4J(): FF4j = FF4j(XmlParser(), "ff4j-features.xml")
+      public FF4j ff4j() {
+        return new FF4j(new XmlParser(), "ff4j-features.xml");
+      }
     }
     ```
 
-=== "3. Bootstrap"
+    ```kotlin title="FF4jConfig.kt"
+    @Configuration
+    class FF4jConfig {
 
-    Run the application with `mvn spring-boot:run` and access the FF4j web api at `http://localhost:8080/swagger-ui/index.html`
+      @Bean
+      fun ff4j(): FF4j = FF4j(XmlParser(), "ff4j-features.xml")
+    }
+    ```
+
+=== "application.yml"
+
+    Every key is optional. The values shown are the defaults.
+
+    ```yaml title="application.yml"
+    ff4j:
+      audit:
+        enabled: false                       # record checks and changes (see Audit)
+      api:
+        context-path: /api/ff4j              # base path of the REST API
+        spring-doc:
+          enabled: false                     # show the FF4j endpoints in OpenAPI / Swagger UI
+          group: ff4j                        # OpenAPI group name for those endpoints
+      web-console:
+        enabled: true                        # webmvc only
+        context-path: /ff4j-web-console      # webmvc only
+    ```
+
+    !!! note
+
+        The starter's metadata says `ff4j.web-console.enabled` defaults to `false`, but the
+        console is **on when the key is missing**. Set it to `false` to turn the console off.
+
+=== "Run"
+
+    ```bash
+    mvn spring-boot:run
+    ```
+
+    - Web Console: `http://localhost:8080/ff4j-web-console`
+    - REST API: `http://localhost:8080/api/ff4j`
+    - Swagger UI, with `ff4j.api.spring-doc.enabled: true`: `http://localhost:8080/swagger-ui/index.html`
+
+## Key operations
+
+??? abstract "Under the hood: what the starter auto-configures"
+
+    Source: [`ff4j-spring-boot-starter-parent`](https://github.com/ff4j/ff4j-spring-boot-starter-parent)
+
+    ```mermaid
+    classDiagram
+        class FF4JConfiguration {
+            <<AutoConfiguration>>
+            FF4j bean (if missing)
+            audit from ff4j.audit.enabled
+            scans REST API, services, aop, spring
+        }
+        class FF4JOpenApiConfiguration {
+            <<AutoConfiguration>>
+            GroupedOpenApi for ff4j.api.context-path
+            needs springdoc on the classpath
+        }
+        class FF4JWebConsoleConfiguration {
+            <<AutoConfiguration, webmvc>>
+            FF4jDispatcherServlet
+            mapped on ff4j.web-console.context-path
+        }
+        FF4JConfiguration <.. FF4JOpenApiConfiguration : after
+        FF4JConfiguration <.. FF4JWebConsoleConfiguration : after
+    ```
+
+    The REST API and the services behind it come from `ff4j-spring-rest-api` and
+    `ff4j-spring-services`, which both starters include.
+
+??? warning "Common errors"
+
+    - **Web Console returns 404**: the path is `/ff4j-web-console` (or your
+      `ff4j.web-console.context-path`). The webflux starter has no console.
+    - **No features in the console or the API**: the default bean is empty. Declare your own
+      `FF4j` bean that loads a file or a store.
+    - **FF4j endpoints missing from Swagger UI**: they are hidden by default. Set
+      `ff4j.api.spring-doc.enabled: true`.

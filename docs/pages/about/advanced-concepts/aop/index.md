@@ -1,41 +1,36 @@
-# Aspect Oriented Programming (AOP)
+# AOP
 
-FF4j leverages on Spring AOP framework to provide a seamless integration for feature toggling using
-annotations, making it easier to manage and maintain feature toggles in a clean and efficient
-manner.
+Put `@Flip` on a method and FF4j picks the implementation to call, with no `if` in your code.
+{ .cc-lead }
 
-## Overview
+<div class="cc-glance" markdown>
 
-From the beginning of this guide, we use imperative statements within source code to perform feature
-toggle check like:
+- **`@Flip(name = "feature", alterBean = "bean")`**: when the feature is ON, the call goes to the other bean.
+- Without an alternate bean, the method is **skipped** (returns `null`) when the feature is OFF.
+- Works on Spring beans through a **proxy**: annotate the interface method.
+- Included in the [Spring Boot starters](../spring-boot/index.md); otherwise add `ff4j-aop`.
 
-```java title="Snippet for checking the state of a feature"
-if (ff4j.check("f1")) {
-    System.out.println("The feature 'f1' is 'ON'");
-} else {
-    System.out.println("The feature 'f1' is 'OFF'");
-}
-```
+</div>
 
-This approach is quite intrusive into source code. You can nest different feature toggles at you
-may consider to clean often your code and remove obsolete features.
+## What it is
 
-A good alternative is to rely on Dependency Injection, also called Inversion of control (IoC) to
-choose the correct implementation of the service at runtime.
+A check in code looks like `if (ff4j.check("f1")) { … } else { … }`. Spread across many classes,
+these checks are hard to find and to remove. With `@Flip`, you write two implementations of a
+service and FF4j chooses one on each call, depending on the feature's state.
 
-Ff4j provide the **`@Flip`** annotation to perform flipping on methods using AOP proxies. At runtime, the
-target service is proxied by the FF4j component which choose an implementation instead of another
-using feature status (enable/disable). It leverages on Spring AOP Framework.
+Spring wraps the annotated bean in a proxy. On each call the proxy checks the feature, then calls
+either the bean itself or the alternate bean.
 
-## Sample
+!!! info "Sample"
 
-!!!info 
+    The complete project is in
+    [ff4j-samples/ff4j-aop-sample](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-aop-sample).
 
-    The complete sample is available in the [ff4j-samples/ff4j-aop-sample](https://github.com/ff4j/ff4j-samples/tree/master/ff4j-aop-sample) repository.
+## Usage
 
-=== "1. Dependency"
+The sample greets in English, or in French when the `language` feature is ON.
 
-    Add the dependency [`ff4j-aop`](https://github.com/ff4j/ff4j/tree/main/ff4j-aop)
+=== "Add the dependency"
 
     ```xml title="pom.xml"
     <dependency>
@@ -45,38 +40,27 @@ using feature status (enable/disable). It leverages on Spring AOP Framework.
     </dependency>
     ```
 
-=== "2. Service interface"
+    With Spring Boot, the starters already include it.
 
-    Create interface with the annotation `@Flip` on the method to be flipped
-    
-    ```java title="org.ff4j.sample.aop.service.GreetingService.java"
-    package org.ff4j.sample.aop.service;
-    
-    import org.ff4j.aop.Flip;
-    
+=== "Annotate the interface"
+
+    ```java title="GreetingService.java"
     public interface GreetingService {
-    
+
       @Flip(name = "language", alterBean = "greeting.french")
       String sayHello(String name);
     }
     ```
 
-=== "3. Service implementation"
+=== "Write the implementations"
 
-    We will define two implementations of the service, one for English and another for French. The
-    `@Flip` annotation on the `sayHello` method indicates that the implementation will be switched based
-    on the state of the "language" feature.
-    
-    ```java title="org.ff4j.sample.aop.service.EnglishGreetingService.java"
-    package org.ff4j.sample.aop.service;
-    
-    import org.springframework.context.annotation.Primary;
-    import org.springframework.stereotype.Component;
-    
+    `@Primary` marks the bean that is injected, used while `language` is OFF.
+
+    ```java title="EnglishGreetingService.java"
     @Primary
     @Component("greeting.english")
     public class EnglishGreetingService implements GreetingService {
-    
+
       @Override
       public String sayHello(String name) {
         return "Hello, " + name + "!";
@@ -84,18 +68,10 @@ using feature status (enable/disable). It leverages on Spring AOP Framework.
     }
     ```
 
-    !!!note "Note"
-
-        The `@Primary` annotation on the `EnglishGreetingService` indicates that it will be the default implementation when the "language" feature is disabled.
-    
-    ```java title="org.ff4j.sample.aop.service.FrenchGreetingService.java"
-    package org.ff4j.sample.aop.service;
-    
-    import org.springframework.stereotype.Component;
-    
+    ```java title="FrenchGreetingService.java"
     @Component("greeting.french")
     public class FrenchGreetingService implements GreetingService {
-    
+
       @Override
       public String sayHello(String name) {
         return "Bonjour, " + name + "!";
@@ -103,93 +79,104 @@ using feature status (enable/disable). It leverages on Spring AOP Framework.
     }
     ```
 
-=== "4. FF4j Configuration"
+=== "Configure FF4j"
 
-    Create an FF4j configuration class to set up the FF4j bean and enable component scanning for the AOP
-    package and your service package.
-    
-    ```java title="org.ff4j.sample.aop.config.FF4jConfig.java"
-    package org.ff4j.sample.aop.config;
-    
-    import org.ff4j.FF4j;
-    import org.springframework.context.annotation.Bean;
-    import org.springframework.context.annotation.ComponentScan;
-    import org.springframework.context.annotation.Configuration;
-    
+    Scan `org.ff4j.aop` to register the proxy (not needed with Spring Boot).
+
+    ```java title="FF4jConfig.java"
     @Configuration
     @ComponentScan({"org.ff4j.aop", "org.ff4j.sample.aop"})
     public class FF4jConfig {
-    
+
       @Bean
       public FF4j ff4j() {
         return new FF4j("ff4j-language-sample.xml");
       }
     }
     ```
-    
-    Create the FF4j configuration file to define the "language" feature, which will control the switching between English and French greetings.
-    
-    ```xml title="resources/ff4j-language-sample.xml" hl_lines="6"
+
+    ```xml title="ff4j-language-sample.xml"
     <?xml version="1.0" encoding="UTF-8" ?>
     <ff4j xmlns="https://www.ff4j.org/schema/ff4j"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="https://www.ff4j.org/schema/ff4j https://ff4j.org/schema/ff4j-1.4.0.xsd">
       <features>
-        <feature uid="language" enable="false"></feature>
+        <feature uid="language" enable="false" />
       </features>
     </ff4j>
     ```
 
-=== "5. Test"
+=== "Test it"
 
-    ```java title="org.ff4j.sample.aop.FF4jAopTest.java"
-    package org.ff4j.sample.aop;
-    
-    import org.ff4j.FF4j;
-    import org.ff4j.sample.aop.config.FF4jConfig;
-    import org.ff4j.sample.aop.service.GreetingService;
-    import org.junit.jupiter.api.Test;
-    import org.junit.jupiter.api.extension.ExtendWith;
-    import org.springframework.beans.factory.annotation.Autowired;
-    import org.springframework.test.context.ContextConfiguration;
-    import org.springframework.test.context.junit.jupiter.SpringExtension;
-    
-    import static org.assertj.core.api.Assertions.assertThat;
-    
+    ```java title="FF4jAopTest.java"
     @ExtendWith(SpringExtension.class)
     @ContextConfiguration(classes = FF4jConfig.class)
     class FF4jAopTest {
-    
-      @Autowired
-      private FF4j ff4j;
-    
-      @Autowired
-      private GreetingService greetingService;
-    
+
+      @Autowired private FF4j ff4j;
+      @Autowired private GreetingService greetingService;
+
       @Test
-      void defaultEnglishGreeting() {
-        // Given
-        assertThat(ff4j.getFeatureStore().exist("language")).isTrue();
-        assertThat(ff4j.check("language")).isFalse();
-        // When
-        String greeting = greetingService.sayHello("John");
-        // Then
-        assertThat(greeting).isEqualTo("Hello, John!");
+      void englishWhenOff() {
+        assertThat(greetingService.sayHello("John")).isEqualTo("Hello, John!");
       }
-    
+
       @Test
-      void toggleFrenchGreeting() {
-        // Given
-        assertThat(ff4j.getFeatureStore().exist("language")).isTrue();
-        assertThat(ff4j.check("language")).isFalse();
-        // When
+      void frenchWhenOn() {
         ff4j.enable("language");
-        // Then
-        assertThat(ff4j.check("language")).isTrue();
-        // When
-        String greeting = greetingService.sayHello("John");
-        // Then
-        assertThat(greeting).isEqualTo("Bonjour, John!");
+        assertThat(greetingService.sayHello("John")).isEqualTo("Bonjour, John!");
       }
     }
     ```
+
+=== "Other @Flip options"
+
+    ```java
+    // Alternate implementation chosen by class instead of bean name
+    @Flip(name = "language", alterClazz = FrenchGreetingService.class)
+
+    // Use a flipping strategy for this call only (parameters: key=value&key=value)
+    @Flip(name = "language", alterBean = "greeting.french",
+          flippingStrategy = PonderationStrategy.class, flippingInitParams = "weight=0.5")
+
+    // Pass a FlippingExecutionContext found in the method's parameters
+    @Flip(name = "language", alterBean = "greeting.french",
+          contextLocation = ContextLocation.PARAMETER)
+    String sayHello(String name, FlippingExecutionContext ctx);
+    ```
+
+    `contextLocation` is `NONE` (default), `PARAMETER` (the first `FlippingExecutionContext`
+    parameter) or `FF4J` (the context of the current thread, `ff4j.getCurrentContext()`). See
+    [Flipping strategy](../../core-concepts/flipping-strategy/index.md).
+
+## Key operations
+
+??? abstract "Under the hood: what the proxy does on each call"
+
+    Source: [`org.ff4j.aop.FeatureAdvisor`](https://github.com/ff4j/ff4j/blob/main/ff4j-aop/src/main/java/org/ff4j/aop/FeatureAdvisor.java)
+
+    ```mermaid
+    flowchart TD
+        A("Call on a proxied bean") --> B{"@Flip on the method<br/>or its interface?"}
+        B -- no --> P("Call the bean")
+        B -- yes --> C{"alterBean or<br/>alterClazz set?"}
+        C -- no --> D{"ff4j.check(name)"}
+        D -- ON --> P
+        D -- OFF --> N("Skip, return null")
+        C -- yes --> E{"ff4j.check(name)"}
+        E -- ON --> Q("Call the alternate bean")
+        E -- OFF --> P
+    ```
+
+    When the call is already on the alternate bean, the check is skipped and the bean runs.
+
+??? warning "Common errors"
+
+    - **The alternate bean is never called**: the bean isn't a Spring proxy. Check that
+      `org.ff4j.aop` is scanned and that you call the bean through Spring, not with `new`.
+    - **`IllegalArgumentException` "Static methods cannot be feature flipped"**: move the
+      method to a bean.
+    - **`IllegalArgumentException` "Feature bean must be annotated as a Service or a
+      Component"**: annotate both implementations with `@Component` or `@Service`.
+    - **`FeatureNotFoundException`**: the `name` in `@Flip` isn't in the store. Declare it or
+      turn on `ff4j.autoCreate(true)`.
