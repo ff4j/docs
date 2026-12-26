@@ -35,16 +35,14 @@ nav = [
   ] },
   { "Flipping Strategies" = [
     { "Overview" = "pages/flipping-strategies/overview/index.md" },
-    { "Blacklist" = "pages/flipping-strategies/blacklist/index.md" },
-    { "Client Filter" = "pages/flipping-strategies/client-filter/index.md" },
-    { "Dark Launch" = "pages/flipping-strategies/dark-launch/index.md" },
-    { "Drools" = "pages/flipping-strategies/drools/index.md" },
-    { "Expression" = "pages/flipping-strategies/expression/index.md" },
-    { "Office Hour" = "pages/flipping-strategies/office-hour/index.md" },
     { "Ponderation" = "pages/flipping-strategies/ponderation/index.md" },
-    { "Release Date" = "pages/flipping-strategies/release-date/index.md" },
-    { "Server Filter" = "pages/flipping-strategies/server-filter/index.md" },
-    { "Whitelist" = "pages/flipping-strategies/whitelist/index.md" }
+    { "Release date" = "pages/flipping-strategies/release-date/index.md" },
+    { "Office hour" = "pages/flipping-strategies/office-hour/index.md" },
+    { "Client filter" = "pages/flipping-strategies/client-filter/index.md" },
+    { "Server filter" = "pages/flipping-strategies/server-filter/index.md" },
+    { "Region" = "pages/flipping-strategies/region/index.md" },
+    { "Expression" = "pages/flipping-strategies/expression/index.md" },
+    { "Drools" = "pages/flipping-strategies/drools/index.md" }
   ] },
   { "Security" = [
     { "Apache Shiro" = "pages/security/apache-shiro/index.md" },
