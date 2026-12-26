@@ -77,3 +77,11 @@ shared across instances or changed from the web console.
         class InMemoryFeatureStore
         FeatureStore <|.. InMemoryFeatureStore
     ```
+
+??? warning "Common errors"
+
+    - **`FeatureNotFoundException`**: `read`, `update`, `delete`, `enable` or `disable` on a `uid`
+      that isn't in the store. Check with `exist(uid)` first.
+    - **`FeatureAlreadyExistException`**: `create` with a `uid` that is already in the store.
+    - **`FeatureAccessException`**: the backend can't be reached or its schema is missing, for
+      example a JDBC table that doesn't exist. Call `createSchema()` once on a new database.

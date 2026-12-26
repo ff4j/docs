@@ -18,6 +18,36 @@ Like features, they live in a store and can be changed without redeploying.
 
 ## Usage
 
+=== "Declare"
+
+    Declare global properties in a [configuration file](../configuration/index.md).
+    `fixedValues` restricts the property to a list of allowed values.
+
+    ```xml title="ff4j.xml"
+    <ff4j xmlns="http://www.ff4j.org/schema/ff4j">
+      <properties>
+        <property name="app.theme" value="dark">
+          <fixedValues>
+            <value>dark</value>
+            <value>light</value>
+          </fixedValues>
+        </property>
+        <property name="app.timeout" type="int" value="30" />
+      </properties>
+    </ff4j>
+    ```
+
+    ```yaml title="ff4j.yml"
+    ff4j:
+      properties:
+        - name: app.theme
+          value: dark
+          fixedValues: [dark, light]
+        - name: app.timeout
+          type: int
+          value: 30
+    ```
+
 === "Create"
 
     ```java
@@ -103,3 +133,13 @@ Like features, they live in a store and can be changed without redeploying.
     There is no JSR for properties. [Apache `commons-configuration`](https://commons.apache.org/proper/commons-configuration/)
     proposes a model, also used by Archaius. The FF4j model is broader, but you can still work with
     `commons-configuration`.
+
+??? warning "Common errors"
+
+    - **`PropertyNotFoundException`**: the property name isn't declared. Check the spelling, or
+      read it with a default value: `getPropertiesStore().readProperty(name, defaultProperty)`.
+    - **`PropertyAlreadyExistException`**: `createProperty` was called with a name that already exists.
+    - **`InvalidPropertyTypeException`**: the value can't be converted to the property type, for
+      example `value="abc"` on an `int` property.
+    - **`IllegalArgumentException`** when loading or creating the property: its value isn't one of
+      its `fixedValues`.

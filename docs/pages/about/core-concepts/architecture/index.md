@@ -52,7 +52,7 @@ flowchart TB
   </span>
 </a>
 
-<a class="cc-comp" href="../../../flipping-strategies/overview/">
+<a class="cc-comp" href="../flipping-strategy/">
   <span class="cc-comp__icon">:material-call-split:</span>
   <span class="cc-comp__body">
     <span class="cc-comp__title">Flipping strategies</span>
@@ -115,9 +115,9 @@ flowchart TB
         E -- yes --> ON["ON"]
     ```
 
-    1. **Exists**: the feature must be declared in the feature store. Otherwise FF4j throws a `FeatureNotFoundException`, or creates the feature disabled if auto-create is on.
+    1. **Exists**: the feature must be declared, usually in a [configuration file](../configuration/index.md). Otherwise FF4j throws a `FeatureNotFoundException`, or creates the feature disabled if auto-create is on.
     2. **Enabled**: its on/off switch must be on.
-    3. **Permissions**: if roles are set and security is configured, the current user must have one of them. See [Security](../../../security/spring/index.md).
-    4. **Strategy**: if a flipping strategy is attached, it must return `true`.
+    3. **Permissions**: if roles are set and security is configured, the current user must have one of them. See [Permissions](../permissions/index.md).
+    4. **Strategy**: if a flipping strategy is attached, it must return `true`. See [Flipping strategy](../flipping-strategy/index.md).
 
     If audit is enabled, each check is also recorded as an event. See [Audit](../../advanced-concepts/audit/index.md).

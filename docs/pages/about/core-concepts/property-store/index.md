@@ -71,3 +71,11 @@ move to a shared database later.
     ```
 
     `readProperty(name, defaultValue)` returns `defaultValue` when the property doesn't exist.
+
+??? warning "Common errors"
+
+    - **`PropertyNotFoundException`**: `readProperty`, `updateProperty` or `deleteProperty` on a name
+      that isn't in the store. Check with `existProperty(name)`, or use `readProperty(name, default)`.
+    - **`PropertyAlreadyExistException`**: `createProperty` with a name that is already in the store.
+    - **`PropertyAccessException`**: the backend can't be reached or its schema is missing. Call
+      `createSchema()` once on a new database.

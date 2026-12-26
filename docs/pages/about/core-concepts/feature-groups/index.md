@@ -124,3 +124,9 @@ toggling them together, which is handy for release trains or for features that o
         assertFalse(store.existGroup("new-group"));
     }
     ```
+
+??? warning "Common errors"
+
+    - **`GroupNotFoundException`**: `enableGroup`, `disableGroup`, `readGroup` or `removeFromGroup`
+      was called with a group that doesn't exist. Remember that a group disappears when its last
+      feature leaves it. Check with `existGroup(name)` first.

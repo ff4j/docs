@@ -29,7 +29,34 @@ if (ff4j.check("f1")) {
 }
 ```
 
+!!! tip "Good practices"
+
+    - **Name features after the behavior**: `new-checkout`, not `flag42`.
+    - **Start new features off**, and turn them on when you are ready.
+    - **Check at one entry point**, such as a controller or a service, not in many places deep in the code.
+    - **Remove the feature and its check** once it is fully rolled out. Old flags pile up quickly.
+
 ## Usage
+
+=== "Declare"
+
+    Most features are declared in a [configuration file](../configuration/index.md):
+
+    ```xml title="ff4j.xml"
+    <ff4j xmlns="http://www.ff4j.org/schema/ff4j">
+      <features>
+        <feature uid="f1" enable="false" description="My first feature" />
+      </features>
+    </ff4j>
+    ```
+
+    ```yaml title="ff4j.yml"
+    ff4j:
+      features:
+        - uid: f1
+          enable: false
+          description: My first feature
+    ```
 
 === "Create"
 
@@ -67,8 +94,8 @@ if (ff4j.check("f1")) {
     Source: [`org.ff4j.core.Feature`](https://github.com/ff4j/ff4j/blob/main/ff4j-core/src/main/java/org/ff4j/core/Feature.java)
 
     Only `uid` is required. A feature is off by default, and can also carry a
-    [group](../feature-groups/index.md), [permissions](../../../security/spring/index.md), a
-    [flipping strategy](../../../flipping-strategies/overview/index.md) and
+    [group](../feature-groups/index.md), [permissions](../permissions/index.md), a
+    [flipping strategy](../flipping-strategy/index.md) and
     [custom properties](../property/index.md).
 
     ```mermaid
@@ -93,3 +120,11 @@ if (ff4j.check("f1")) {
     Each attribute also has a getter and a setter. Constructors accept the attributes in order:
     `Feature(uid)`, `Feature(uid, enable)`, `Feature(uid, enable, description)`, and so on up to
     `Feature(uid, enable, description, group, permissions, strategy)`.
+
+??? warning "Common errors"
+
+    - **`FeatureNotFoundException`**: `check`, `enable` or `getFeature` was called with a `uid` that
+      isn't declared. Declare the feature, or call `ff4j.autoCreate(true)` to create unknown features,
+      disabled, on first use.
+    - **`FeatureAlreadyExistException`**: `createFeature` was called with a `uid` that already exists.
+      Use `ff4j.exist(uid)` first, or update the feature through the store.
