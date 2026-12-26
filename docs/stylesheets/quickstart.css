@@ -39,6 +39,12 @@
   color: var(--md-default-fg-color);
   transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
+/* The theme underlines every link: not on the cards */
+.md-typeset a.qs-path,
+.md-typeset a.qs-path:hover,
+.md-typeset a.qs-path * {
+  text-decoration: none !important;
+}
 .md-typeset a.qs-path:hover {
   border-color: var(--qs-accent);
   transform: translateY(-2px);
