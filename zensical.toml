@@ -96,8 +96,8 @@ nav = [
     { "Write your own store" = "pages/stores/custom-store/index.md" }
   ] },
   { "Web" = [
-    { "RESTful API" = "pages/web/restful-api/index.md" },
-    { "Web Console" = "pages/web/web-console/index.md" }
+    { "Web Console" = "pages/web/web-console/index.md" },
+    { "RESTful API" = "pages/web/restful-api/index.md" }
   ] }
 ]
 
