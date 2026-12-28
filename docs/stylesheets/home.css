@@ -517,7 +517,8 @@ body:has(.ffx-home) .md-main__inner { margin-top: 0; }
     border-radius: 12px;
     background: rgba(15, 15, 15, 0.8);
   }
-  .ffx-node--left { flex-direction: row-reverse; }
+  /* row-reverse flips the main axis, so flex-end is the left edge here */
+  .ffx-node--left { flex-direction: row-reverse; justify-content: flex-end; }
   .ffx-node--left .ffx-node__text { align-items: flex-start; text-align: left; }
   .ffx-node__wire { display: none; }
   .ffx-node__box { width: 44px; height: 44px; border-radius: 10px; }
